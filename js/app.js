@@ -126,20 +126,34 @@
       `;
     }).join("");
     const reelSection = document.querySelector("#reels");
-    if (reelSection && "IntersectionObserver" in window) {
-      let firstReelStarted = false;
-      const observer = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting) || firstReelStarted) return;
-        firstReelStarted = true;
+    if (reelSection) {
+      const startReels = () => {
         reelSection.querySelectorAll("[data-reel-index]").forEach((frame, reelIndex) => {
           const reelId = frame.getAttribute("href")?.match(/\/reel\/([^/?]+)\//)?.[1];
           if (!reelId) return;
+          const embedUrl = new URL(`https://www.instagram.com/reel/${reelId}/embed/`);
+          embedUrl.searchParams.set("autoplay", "1");
+          embedUrl.searchParams.set("enable_video_autoplay", "1");
+          embedUrl.searchParams.set("mute", "1");
+          embedUrl.searchParams.set("muted", "1");
+          embedUrl.searchParams.set("playsinline", "1");
+          embedUrl.searchParams.set("hidecaption", "true");
           frame.removeAttribute("href");
-          frame.innerHTML = `<iframe class="reel-embed" src="https://www.instagram.com/reel/${reelId}/embed/?autoplay=1&amp;enable_video_autoplay=1&amp;mute=1&amp;hidecaption=true" title="${language === "pa" ? `ਇੰਸਟਾਗ੍ਰਾਮ ਰੀਲ ${reelIndex + 1}` : `Instagram Reel ${reelIndex + 1}`}" loading="eager" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture" allowtransparency="true" allowfullscreen></iframe>`;
+          frame.innerHTML = `<iframe class="reel-embed" src="${text({ en: embedUrl.href, pa: embedUrl.href })}" title="${language === "pa" ? `ਇੰਸਟਾਗ੍ਰਾਮ ਰੀਲ ${reelIndex + 1}` : `Instagram Reel ${reelIndex + 1}`}" loading="eager" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture" allowtransparency="true" allowfullscreen></iframe>`;
         });
-        observer.disconnect();
-      }, { threshold: 0.35 });
-      observer.observe(reelSection);
+      };
+      if ("IntersectionObserver" in window) {
+        let firstReelStarted = false;
+        const observer = new IntersectionObserver((entries) => {
+          if (!entries.some((entry) => entry.isIntersecting) || firstReelStarted) return;
+          firstReelStarted = true;
+          startReels();
+          observer.disconnect();
+        }, { threshold: 0.35 });
+        observer.observe(reelSection);
+      } else {
+        startReels();
+      }
     }
   }
 
