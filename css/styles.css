@@ -29,7 +29,7 @@ img, svg { display: block; max-width: 100%; }
 .topbar { border-bottom: 1px solid #eef1f5; }
 .topbar-inner { display: flex; align-items: center; justify-content: space-between; min-height: 78px; gap: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
-.brand-mark { display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; color: var(--navy); background: var(--yellow); border-radius: 50%; font-family: var(--font-heading); font-size: 13px; font-weight: 800; letter-spacing: -.06em; }
+.brand-mark { display: block; width: 46px; height: 46px; flex: 0 0 46px; object-fit: cover; border-radius: 50%; }
 .brand-copy { display: grid; line-height: 1.4; }
 .brand-copy strong { color: var(--navy); font-size: 16px; font-weight: 700; }
 .brand-copy small { color: var(--muted); font-size: 11px; }
@@ -75,6 +75,12 @@ h1 { max-width: 650px; margin-bottom: 18px; font-size: clamp(2.2rem, 4vw, 3rem);
 .hero-photo::before { position: absolute; inset: 20px; border: 1px dashed rgb(255 255 255 / 24%); border-radius: 12px; content: ""; }
 .hero-photo > span, .hero-photo > small, .photo-placeholder-icon { position: relative; z-index: 1; }
 .hero-photo > small { margin-top: 3px; color: rgb(255 255 255 / 55%); font-size: 11px; }
+.portrait-photo { position: relative; padding: 0; background: #dbe8f7; }
+.portrait-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+.hero-photo.portrait-photo img { position: absolute; inset: 0; }
+.hero-photo.portrait-photo::before { z-index: 1; }
+.speaks-photo.portrait-photo img { position: absolute; inset: 0; }
+.profile-placeholder.portrait-photo { min-height: 330px; }
 .photo-placeholder-icon { display: grid; width: 48px; height: 48px; margin-bottom: 12px; place-items: center; color: var(--navy); background: var(--yellow); border-radius: 50%; font-family: Arial, sans-serif; font-size: 27px; font-weight: 300; }
 .photo-caption { position: absolute; z-index: 2; right: 20px; bottom: 20px; left: 20px; display: grid; padding: 13px 15px; color: var(--white); background: rgb(10 42 94 / 78%); border-radius: 9px; text-align: left; }
 .photo-caption strong { font-size: 14px; }
@@ -331,11 +337,13 @@ h1 { max-width: 650px; margin-bottom: 18px; font-size: clamp(2.2rem, 4vw, 3rem);
 .map-placeholder strong, .map-placeholder small { position: relative; z-index: 1; }
 .map-placeholder small { font-size: 11px; }
 .prose { max-width: 800px; }
-.reel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.reel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; overflow: hidden; }
+#reels { overflow: hidden; }
 .reel-card { overflow: hidden; background: var(--white); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
-.reel-frame { position: relative; display: grid; min-height: 260px; aspect-ratio: 9 / 13; place-items: center; overflow: hidden; color: var(--white); background: linear-gradient(145deg, #12376c, #3475bc); }
-.reel-frame::after { position: absolute; inset: 12px; border: 1px dashed rgb(255 255 255 / 35%); border-radius: 8px; content: ""; pointer-events: none; }
+.reel-frame { position: relative; display: grid; width: 100%; aspect-ratio: 9 / 16; place-items: center; overflow: hidden; color: var(--white); background: linear-gradient(145deg, #12376c, #3475bc); }
+.reel-frame::after { content: none; }
 .reel-frame img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.reel-embed { position: absolute; top: -5%; left: -20%; z-index: 1; width: 140%; height: 140%; overflow: hidden; border: 0; }
 .reel-mark { position: relative; z-index: 1; display: grid; width: 48px; height: 48px; place-items: center; padding-left: 3px; color: var(--navy); background: var(--yellow); border-radius: 50%; }
 .reel-frame-note { position: absolute; z-index: 1; bottom: 23px; max-width: calc(100% - 46px); color: rgb(255 255 255 / 88%); font-size: 11px; text-align: center; }
 .reel-copy { display: grid; gap: 5px; padding: 14px 16px 16px; }
@@ -355,8 +363,7 @@ h1 { max-width: 650px; margin-bottom: 18px; font-size: clamp(2.2rem, 4vw, 3rem);
   .form-fields-preview { grid-template-columns: repeat(2, 1fr); }
   .map-placeholder { min-height: 260px; }
   .reel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-  .reel-grid > :last-child { grid-column: 1 / -1; }
-  .reel-frame { min-height: 215px; }
+  .reel-frame { aspect-ratio: 9 / 16; }
   .reel-copy { padding: 11px; }
   .reel-copy h3 { font-size: 13px; }
 }

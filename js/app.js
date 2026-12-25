@@ -106,8 +106,7 @@
   function renderReels() {
     const grid = document.querySelector("#reel-grid");
     if (!grid || !window.instagramReels) return;
-    grid.innerHTML = window.instagramReels.map((reel) => {
-      const title = text(reel.title);
+    grid.innerHTML = window.instagramReels.map((reel, reelIndex) => {
       let reelUrl = "";
       try {
         const parsedUrl = new URL(reel.url);
@@ -117,23 +116,35 @@
       } catch (_) {
         reelUrl = "";
       }
-      const link = reelUrl
-        ? `<a class="reel-open-link" href="${text({ en: reelUrl, pa: reelUrl })}" target="_blank" rel="noopener noreferrer">${language === "pa" ? "ਇੰਸਟਾਗ੍ਰਾਮ 'ਤੇ ਵੇਖੋ ↗" : "View on Instagram ↗"}</a>`
-        : `<span class="reel-pending">${language === "pa" ? "ਰੀਲ ਲਿੰਕ ਮਿਲਣਾ ਬਾਕੀ" : "Reel link to be provided"}</span>`;
       const thumbnail = reel.thumbnail
         ? `<img loading="lazy" src="${text({ en: reel.thumbnail, pa: reel.thumbnail })}" alt="">`
         : "";
+      const reelId = reelUrl.match(/\/reel\/([^/?]+)\//)?.[1];
       return `
         <article class="reel-card">
-          <div class="reel-frame">
+          <a class="reel-frame" href="${reelUrl}" target="_blank" rel="noopener noreferrer" data-reel-index="${reelIndex}" aria-label="${language === "pa" ? "ਇੰਸਟਾਗ੍ਰਾਮ 'ਤੇ ਰੀਲ ਵੇਖੋ" : "View reel on Instagram"}">
             ${thumbnail}
             <span class="reel-mark" aria-hidden="true">▶</span>
-            <span class="reel-frame-note">${language === "pa" ? "ਰੀਲ ਦਾ ਲਿੰਕ ਅਤੇ ਤਸਵੀਰ ਮਿਲਣੀ ਬਾਕੀ" : "Reel link and thumbnail to be provided"}</span>
-          </div>
-          <div class="reel-copy"><h3>${title}</h3>${link}</div>
+          </a>
         </article>
       `;
     }).join("");
+    const reelSection = document.querySelector("#reels");
+    if (reelSection && "IntersectionObserver" in window) {
+      let firstReelStarted = false;
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting) || firstReelStarted) return;
+        firstReelStarted = true;
+        reelSection.querySelectorAll("[data-reel-index]").forEach((frame, reelIndex) => {
+          const reelId = frame.getAttribute("href")?.match(/\/reel\/([^/?]+)\//)?.[1];
+          if (!reelId) return;
+          frame.removeAttribute("href");
+          frame.innerHTML = `<iframe class="reel-embed" src="https://www.instagram.com/reel/${reelId}/embed/?autoplay=1&amp;enable_video_autoplay=1&amp;mute=1&amp;hidecaption=true" title="${language === "pa" ? `ਇੰਸਟਾਗ੍ਰਾਮ ਰੀਲ ${reelIndex + 1}` : `Instagram Reel ${reelIndex + 1}`}" loading="eager" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture" allowtransparency="true" allowfullscreen></iframe>`;
+        });
+        observer.disconnect();
+      }, { threshold: 0.35 });
+      observer.observe(reelSection);
+    }
   }
 
   languageToggle.addEventListener("click", () => {
