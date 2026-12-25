@@ -14,7 +14,7 @@
   let selectedWork = window.homeWorks?.[0]?.id || "education";
 
   const text = (value) => {
-    const content = value[language] || value.en;
+    const content = typeof value === "string" ? value : value[language] || value.en;
     return content.replace(/[&<>"']/g, (character) => ({
       "&": "&amp;",
       "<": "&lt;",
@@ -77,17 +77,13 @@
     const work = window.homeWorks.find((item) => item.id === selectedWork);
     document.querySelector("#work-panel").setAttribute("aria-labelledby", `tab-${work.id}`);
     document.querySelector("#work-panel").innerHTML = `
-      <div class="work-photo" role="img" aria-label="${language === "pa" ? "ਕਾਰਜ ਦੀ ਤਸਵੀਰ ਮਿਲਣੀ ਬਾਕੀ" : "Work photo to be provided"}">
-        <div><span class="photo-placeholder-icon" aria-hidden="true">＋</span><br>${language === "pa" ? "ਤਸਵੀਰ ਮਿਲਣੀ ਬਾਕੀ" : "Photo to be provided"}</div>
-      </div>
-      <div class="work-details">
-        <h3>${text(work.title)}</h3>
-        <p>${language === "pa" ? "ਇਸ ਖੇਤਰ ਲਈ ਤਸਦੀਕਸ਼ੁਦਾ ਵੇਰਵੇ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।" : "Verified details for this category have not been provided yet."}</p>
-        <ul>
-          <li>${language === "pa" ? "ਕਾਰਜ ਅਤੇ ਸਥਾਨ: ਵੇਰਵੇ ਮਿਲਣੇ ਬਾਕੀ" : "Work and location: details to be provided"}</li>
-          <li>${language === "pa" ? "ਮਿਤੀ ਅਤੇ ਸਥਿਤੀ: ਵੇਰਵੇ ਮਿਲਣੇ ਬਾਕੀ" : "Date and status: details to be provided"}</li>
-          <li>${language === "pa" ? "ਸਰੋਤ: ਵੇਰਵੇ ਮਿਲਣੇ ਬਾਕੀ" : "Source: details to be provided"}</li>
-        </ul>
+      <div class="work-project-grid">
+        ${work.projects.map((project) => `
+          <article class="home-work-card">
+            <h3>${text(project.title)}</h3>
+            <p>${text(project.description)}</p>
+          </article>
+        `).join("")}
       </div>
     `;
   }
@@ -97,8 +93,8 @@
     if (!grid) return;
     grid.innerHTML = window.homeLeaders.map((leader) => `
       <article class="leader-card">
-        <div class="leader-visual" role="img" aria-label="${language === "pa" ? "ਆਗੂ ਦੀ ਤਸਵੀਰ ਮਿਲਣੀ ਬਾਕੀ" : "Leader photo to be provided"}"><span class="photo-placeholder-icon" aria-hidden="true">＋</span></div>
-        <div class="leader-copy"><h3>${text(leader.name)}</h3><p>${text(leader.role)}</p><small>${language === "pa" ? "ਤਸਵੀਰ ਅਤੇ ਸੋਸ਼ਲ ਲਿੰਕ ਮਿਲਣੇ ਬਾਕੀ" : "Photo and social links to be provided"}</small></div>
+        <div class="leader-visual"><img src="${text({ en: leader.photo, pa: leader.photo })}" alt="${text(leader.name)}" loading="lazy"></div>
+        <div class="leader-copy"><h3>${text(leader.name)}</h3><p>${text(leader.role)}</p></div>
       </article>
     `).join("");
   }

@@ -1,6 +1,13 @@
 (() => {
   const language = () => document.documentElement.lang === "en" ? "en" : "pa";
   const localText = (value) => typeof value === "object" ? (value[language()] || value.en) : value;
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
 
   function renderWorks() {
     const grid = document.querySelector("#works-grid");
@@ -9,19 +16,13 @@
     const location = document.querySelector("#work-location-filter")?.value || "all";
     const items = window.developmentWorks.filter((item) =>
       (category === "all" || item.category === category) &&
-      (location === "all" || item.location === location)
+      (location === "all" || item.area === location)
     );
     grid.innerHTML = items.length ? items.map((item) => `
       <article class="work-card">
-        <div class="work-card-photo"><span class="photo-placeholder-icon">＋</span></div>
         <div class="work-card-copy">
-          <h3>${localText(item.title)}</h3>
-          <dl>
-            <dt>${language() === "pa" ? "ਸਥਾਨ" : "Location"}</dt><dd>${localText(item.village)}</dd>
-            <dt>${language() === "pa" ? "ਸਥਿਤੀ" : "Status"}</dt><dd>${localText(item.status)}</dd>
-            <dt>${language() === "pa" ? "ਤਾਰੀਖ਼" : "Date"}</dt><dd>${localText(item.date)}</dd>
-            <dt>${language() === "pa" ? "ਸਰੋਤ" : "Source"}</dt><dd>${localText(item.source)}</dd>
-          </dl>
+          <h3>${escapeHtml(localText(item.title))}</h3>
+          <p>${escapeHtml(localText(item.description))}</p>
         </div>
       </article>
     `).join("") : `<div class="empty-state">${language() === "pa" ? "ਚੁਣੇ ਹੋਏ ਫਿਲਟਰ ਨਾਲ ਕੋਈ ਤਸਦੀਕਸ਼ੁਦਾ ਕਾਰਜ ਨਹੀਂ ਮਿਲਿਆ।" : "No verified work matched the selected filters."}</div>`;
